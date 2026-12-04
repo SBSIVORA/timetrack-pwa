@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'timetrack-shell-v1';
+const CACHE_NAME = 'timetrack-shell-v2';
 
 const FILES = [
   './',
