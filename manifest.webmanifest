@@ -1,26 +1,33 @@
 
 {
-  "id": "./",
+  "id": "/timetrack-pwa/",
   "name": "TimeTrack",
   "short_name": "TimeTrack",
   "description": "Staff Attendance and Leave System",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/timetrack-pwa/",
+  "scope": "/timetrack-pwa/",
   "display": "standalone",
-  "background_color": "#f3f6fa",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#111827",
   "theme_color": "#111827",
-  
-"icons": [
-  {
-    "src": "./TimeTrack-icon-192.png",
-    "sizes": "192x192",
-    "type": "image/png",
-    "purpose": "any"
-  },
-  {
-    "src": "./TimeTrack-icon-512.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any"
-  }
-]
+  "icons": [
+    {
+      "src": "/timetrack-pwa/TimeTrack-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/timetrack-pwa/TimeTrack-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/timetrack-pwa/TimeTrack-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
