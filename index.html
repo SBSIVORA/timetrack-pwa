@@ -1,20 +1,57 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
+  <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="TimeTrack">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 
   <title>TimeTrack</title>
 
-  <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./TimeTrack-icon-192.png">
-<link rel="apple-touch-icon" href="./TimeTrack-apple-touch-icon.png">
+  <!-- TimeTrack 浏览器与主屏幕图标（已转换为 Google 图片 CDN 直链） -->
+  <link rel="icon" type="image/png" sizes="512x512"
+    href="https://drive.google.com/file/d/1ndJlw_THlA1f6Rw9gewxURTz28kIKTFH">
 
-  
+  <link rel="apple-touch-icon" sizes="180x180"
+    href="https://drive.google.com/file/d/1dz_0ABAoH63MJbHpsT-5ei9FkWFTyddt">
+
+  <meta name="theme-color" content="#111111">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="TimeTrack">
+
+  <!-- 动态注入 Android PWA Manifest，确保主屏幕直接抓取高清图标 -->
+  <script>
+    (function() {
+      const manifest = {
+        "name": "TimeTrack",
+        "short_name": "TimeTrack",
+        "start_url": window.location.href,
+        "display": "standalone",
+        "background_color": "#f3f6fa",
+        "theme_color": "#111111",
+        "icons": [
+          {
+            "src": "https://lh3.googleusercontent.com/d/1ndJlw_THlA1f6Rw9gewxURTz28kIKTFH",
+            "sizes": "192x192",
+            "type": "image/png"
+          },
+          {
+            "src": "https://lh3.googleusercontent.com/d/1ndJlw_THlA1f6Rw9gewxURTz28kIKTFH",
+            "sizes": "512x512",
+            "type": "image/png"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+  </script>
+
+
 <style>
 :root {
   --gold: #d4af37;
@@ -52,10 +89,26 @@ body {
   color: var(--ink);
 }
 
+html {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+body {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow-x: hidden;
+  font-size: 16px;
+}
+
 .wrap {
+  width: 100%;
   max-width: 900px;
-  margin: auto;
-  padding: 20px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 12px;
 }
 
 /* HEADER */
@@ -449,57 +502,612 @@ a:hover {
     transition: none !important;
   }
 }
-</style>
+/* MOBILE VIEWPORT FIX */
+
+@media screen and (max-width: 600px) {
+
+  html, body {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 16px !important;
+  }
+
+  .wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px !important;
+    margin: 0 !important;
+  }
+
+  .panel {
+    width: 100%;
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 26px !important;
+  }
+
+  h2 {
+    font-size: 19px !important;
+  }
+
+  .muted {
+    font-size: 14px !important;
+  }
+
+  input, select, textarea {
+    font-size: 16px !important;
+    min-height: 46px;
+  }
+
+  button {
+    font-size: 15px !important;
+    min-height: 48px;
+  }
+
+  .btnrow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat b {
+    font-size: 20px !important;
+  }
+
+  #login {
+    width: 100%;
+    max-width: 100%;
+    margin: 20px auto;
+  }
+
+}</style>
 
 </head>
 
 <body>
-  <div class="topbar">
-    <div class="brand">TimeTrack</div>
-    <button id="installBtn">Install App</button>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>TimeTrack</h1>
+      <div class="muted">Clock in · Lunch · Clock out · Leave</div>
+    </div>
+    <span class="pill">GPS enabled</span>
   </div>
 
-  <iframe
-    id="app"
-    src="https://script.google.com/macros/s/AKfycbyakhoEG_s8timZjfJF587oHm6F0zN68_MeMLfcoq3cwl8sLmj7aXKxLgbb6iFdvEec/exec"
-    allow="geolocation *; fullscreen *"
-    allowfullscreen>
-  </iframe>
+  <div id="message"></div>
 
-  <script>
-    let deferredPrompt = null;
-    const installBtn = document.getElementById('installBtn');
+  <section id="login" class="panel">
+    <h2>Login</h2>
 
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      deferredPrompt = event;
-      installBtn.style.display = 'block';
-    });
+    <label>Employee ID</label>
+    <input id="userId"
+      placeholder="Enter Employee ID (or ADMIN)"
+      autocomplete="username">
 
-    installBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-      } else {
-        alert(
-          'Android Chrome: Open menu (⋮) and choose Install app.\n\n' +
-          'iPhone Safari: Tap Share and choose Add to Home Screen.'
-        );
-      }
-    });
+    <label>PIN</label>
+    <input id="pin" type="password"
+      placeholder="Enter PIN"
+      autocomplete="current-password">
 
-    window.addEventListener('appinstalled', () => {
-      installBtn.textContent = 'Installed';
-      installBtn.disabled = true;
-    });
+    <button style="width:100%" onclick="doLogin()">Login</button>
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .catch(error => console.error('Service Worker:', error));
-      });
+    <label style="display:flex;align-items:center;gap:8px;margin:5px 0 15px;">
+      <input id="rememberLogin" type="checkbox"
+        style="width:auto;margin:0;">
+      Remember Login (stay logged in until Logout)
+    </label>
+
+    <p class="muted">
+      Use the Employee ID and PIN provided by your administrator.
+    </p>
+  </section>
+
+  <section id="app" class="hidden">
+
+    <div class="panel top">
+      <div>
+        <b id="welcome"></b>
+        <div id="today" class="muted"></div>
+      </div>
+      <button class="gray" onclick="doLogout()">Logout</button>
+    </div>
+
+    <div id="employeeView">
+
+      <div class="panel">
+        <h2>Today's Attendance</h2>
+
+        <div class="grid">
+          <div class="stat">Clock In<b id="vClockIn">—</b></div>
+          <div class="stat">Clock Out<b id="vClockOut">—</b></div>
+          <div class="stat">Lunch Out<b id="vLunchOut">—</b></div>
+          <div class="stat">Lunch In<b id="vLunchIn">—</b></div>
+        </div>
+
+        <p class="muted">
+          Your phone will ask permission to access GPS for each punch.
+          Location is recorded with the server timestamp.
+          Lunch Out and Lunch In are optional.
+        </p>
+
+        <div class="btnrow">
+          <button class="green" id="clockin"
+            onclick="punch('CLOCK_IN')">CLOCK IN</button>
+
+          <button class="orange" id="clockout"
+            onclick="punch('CLOCK_OUT')">CLOCK OUT</button>
+
+          <button class="gray" id="lunchout"
+            onclick="punch('LUNCH_OUT')">LUNCH OUT</button>
+
+          <button class="purple" id="lunchin"
+            onclick="punch('LUNCH_IN')">LUNCH IN</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Leave Management</h2>
+
+        <button class="yellow" onclick="toggleLeaveForm(true)">
+          + APPLY LEAVE
+        </button>
+
+        <p class="muted">
+          Apply for Annual Leave, Medical Leave or other leave.
+        </p>
+      </div>
+
+      <div id="leaveFormPanel" class="panel hidden">
+        <h2>Leave Application</h2>
+
+        <label>Leave Type</label>
+        <select id="leaveType">
+          <option>Annual Leave</option>
+          <option>Medical Leave</option>
+          <option>Emergency Leave</option>
+          <option>Unpaid Leave</option>
+          <option>Other</option>
+        </select>
+
+        <div class="grid">
+          <div>
+            <label>From</label>
+            <input id="leaveStart" type="date">
+          </div>
+          <div>
+            <label>To</label>
+            <input id="leaveEnd" type="date">
+          </div>
+        </div>
+
+        <label>Reason</label>
+        <textarea id="leaveReason" rows="3"
+          placeholder="Please state your reason"></textarea>
+
+        <button class="yellow" onclick="applyLeave()">
+          SUBMIT APPLICATION
+        </button>
+
+        <button class="gray"
+          style="width:100%;margin-top:10px"
+          onclick="toggleLeaveForm(false)">
+          CANCEL
+        </button>
+      </div>
+
+      <div class="panel">
+        <h2>My Leave Applications</h2>
+        <div id="myLeaves" class="muted">No records.</div>
+      </div>
+    </div>
+
+    <div id="adminView" class="hidden">
+
+      <div class="panel">
+        <h2>Admin Dashboard</h2>
+
+        <div class="grid">
+          <div class="stat">Employees<b id="employeeCount">0</b></div>
+          <div class="stat">Pending Leave<b id="pendingCount">0</b></div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>From date</label>
+            <input type="date" id="fromDate">
+          </div>
+          <div>
+            <label>To date</label>
+            <input type="date" id="toDate">
+          </div>
+        </div>
+
+        <button onclick="loadDashboard()">Refresh Records</button>
+      </div>
+
+      <div class="panel">
+        <h2>Attendance Records</h2>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>ID / Name</th>
+                <th>Clock In</th><th>Lunch Out</th>
+                <th>Lunch In</th><th>Clock Out</th>
+                <th>Work min</th><th>GPS</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Leave Approval</h2>
+        <div id="adminLeaves"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Employee List</h2>
+        <div id="employeeList"></div>
+        <p class="muted">
+          Add/edit employees directly in the Employees sheet.
+          Set each employee PIN with setEmployeePin('EMPLOYEE_ID','PIN')
+          in Apps Script.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+let token = '';
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+
+function showMessage(text,error=false) {
+  $('message').innerHTML =
+    '<div class="msg '+(error?'err':'')+'">'+escapeHtml(text)+'</div>';
+
+  setTimeout(() => $('message').innerHTML='',5000);
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g,c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function call(name,...args) {
+  return new Promise((resolve,reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(e => reject(new Error(e.message || e)))[name](...args);
+  });
+}
+
+async function doLogin() {
+  try {
+    const remember = $('rememberLogin').checked;
+
+    const r = await call(
+      'login',
+      $('userId').value,
+      $('pin').value,
+      remember
+    );
+
+    token = r.token;
+    currentUser = r.user;
+
+    if (remember) {
+      localStorage.setItem('attendance_token',token);
+    } else {
+      localStorage.removeItem('attendance_token');
     }
-  </script>
+
+    await openApp(r.user);
+    showMessage('Login successful.');
+
+  } catch(e) {
+    showMessage(e.message,true);
+  }
+}
+
+async function restoreSession() {
+  const savedToken = localStorage.getItem('attendance_token');
+  if (!savedToken) return;
+
+  try {
+    token = savedToken;
+    const d = await call('getAppData',token);
+    currentUser = d.user;
+    $('rememberLogin').checked = true;
+    await openApp(d.user);
+  } catch(e) {
+    localStorage.removeItem('attendance_token');
+    token = '';
+    currentUser = null;
+  }
+}
+
+async function openApp(user) {
+  currentUser = user;
+
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+
+  $('welcome').textContent = user.name + ' (' + user.id + ')';
+
+  if (user.role === 'ADMIN') {
+    $('employeeView').classList.add('hidden');
+    $('adminView').classList.remove('hidden');
+    await loadDashboard();
+  } else {
+    $('adminView').classList.add('hidden');
+    $('employeeView').classList.remove('hidden');
+    await refreshEmployee();
+  }
+}
+
+async function doLogout() {
+  try {
+    await call('logout',token);
+  } catch(e) {}
+
+  localStorage.removeItem('attendance_token');
+
+  token = '';
+  currentUser = null;
+
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+  $('pin').value = '';
+  $('rememberLogin').checked = false;
+
+  showMessage('Logged out.');
+}
+
+function updatePunchButtons(a) {
+  const hasClockIn = !!a.clockIn;
+  const hasLunchOut = !!a.lunchOut;
+  const hasLunchIn = !!a.lunchIn;
+  const hasClockOut = !!a.clockOut;
+
+  $('clockin').disabled = hasClockIn;
+
+  // Lunch Out is optional, but available after Clock In.
+  $('lunchout').disabled =
+    !hasClockIn || hasLunchOut || hasClockOut;
+
+  // Lunch In is only available after Lunch Out.
+  $('lunchin').disabled =
+    !hasLunchOut || hasLunchIn || hasClockOut;
+
+  // Clock Out does not require Lunch Out or Lunch In.
+  $('clockout').disabled =
+    !hasClockIn || hasClockOut;
+}
+
+async function refreshEmployee() {
+  try {
+    const d = await call('getAppData',token);
+
+    $('today').textContent = 'Today: ' + d.today;
+
+    const a = d.attendance || {};
+
+    $('vClockIn').textContent = a.clockIn || '—';
+    $('vClockOut').textContent = a.clockOut || '—';
+    $('vLunchOut').textContent = a.lunchOut || '—';
+    $('vLunchIn').textContent = a.lunchIn || '—';
+
+    updatePunchButtons(a);
+    renderMyLeaves(d.leaves || []);
+
+  } catch(e) {
+    showMessage(e.message,true);
+  }
+}
+
+function getGps() {
+  return new Promise((resolve,reject) => {
+    if (!navigator.geolocation) {
+      return reject(new Error('This browser does not support GPS.'));
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({
+        lat:p.coords.latitude,
+        lng:p.coords.longitude,
+        accuracy:p.coords.accuracy
+      }),
+      e => reject(new Error(
+        'GPS error: '+e.message+'. Please allow location access.'
+      )),
+      {
+        enableHighAccuracy:true,
+        timeout:20000,
+        maximumAge:0
+      }
+    );
+  });
+}
+
+async function punch(action) {
+  const buttons = ['clockin','clockout','lunchout','lunchin'];
+
+  buttons.forEach(id => $(id).disabled = true);
+
+  try {
+    showMessage('Getting GPS location…');
+
+    const gps = await getGps();
+    const r = await call('recordPunch',token,action,gps);
+
+    showMessage(r.message);
+    await refreshEmployee();
+
+  } catch(e) {
+    showMessage(e.message,true);
+    await refreshEmployee();
+  }
+}
+
+function toggleLeaveForm(show) {
+  $('leaveFormPanel').classList.toggle('hidden',!show);
+
+  if (show) {
+    $('leaveFormPanel').scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
+  }
+}
+
+async function applyLeave() {
+  try {
+    const start = $('leaveStart').value;
+    const end = $('leaveEnd').value;
+
+    if (!start || !end) {
+      return showMessage('Please select leave dates.',true);
+    }
+
+    if (end < start) {
+      return showMessage('End date cannot be earlier than start date.',true);
+    }
+
+    const payload = {
+      type:$('leaveType').value,
+      startDate:start,
+      endDate:end,
+      reason:$('leaveReason').value
+    };
+
+    const r = await call('submitLeave',token,payload);
+
+    $('leaveReason').value = '';
+    $('leaveStart').value = '';
+    $('leaveEnd').value = '';
+
+    toggleLeaveForm(false);
+    showMessage(r.message);
+    renderMyLeaves(r.leaves);
+
+  } catch(e) {
+    showMessage(e.message,true);
+  }
+}
+
+function renderMyLeaves(rows) {
+  $('myLeaves').innerHTML = rows.length
+    ? rows.map(x =>
+      '<div class="row"><b>'+escapeHtml(x.type)+'</b> '+
+      '<span class="pill">'+escapeHtml(x.status)+'</span>'+
+      '<div class="muted">'+escapeHtml(x.startDate)+' to '+
+      escapeHtml(x.endDate)+' · '+x.days+' working day(s)</div>'+
+      '<div>'+escapeHtml(x.reason)+'</div></div>'
+    ).join('')
+    : 'No leave applications yet.';
+}
+
+async function loadDashboard() {
+  try {
+    const d = await call(
+      'adminGetDashboard',
+      token,
+      $('fromDate').value,
+      $('toDate').value
+    );
+
+    $('employeeCount').textContent = d.employees.length;
+    $('pendingCount').textContent =
+      d.leaves.filter(x => x.status === 'Pending').length;
+
+    $('attendanceRows').innerHTML = d.rows.map(r =>
+      '<tr><td>'+escapeHtml(r.date)+'</td>'+
+      '<td>'+escapeHtml(r.employeeId)+'<br>'+escapeHtml(r.name)+'</td>'+
+      '<td>'+escapeHtml(r.clockIn)+'</td>'+
+      '<td>'+escapeHtml(r.lunchOut)+'</td>'+
+      '<td>'+escapeHtml(r.lunchIn)+'</td>'+
+      '<td>'+escapeHtml(r.clockOut)+'</td>'+
+      '<td>'+r.workMinutes+'</td>'+
+      '<td>'+
+      [['In',r.clockInMap],['LO',r.lunchOutMap],
+       ['LI',r.lunchInMap],['Out',r.clockOutMap]]
+      .filter(x => x[1])
+      .map(x => '<a target="_blank" href="'+escapeHtml(x[1])+'">'+x[0]+'</a>')
+      .join(' ') +
+      '</td></tr>'
+    ).join('');
+
+    renderAdminLeaves(d.leaves);
+
+    $('employeeList').innerHTML = d.employees.map(e =>
+      '<div class="row">'+escapeHtml(e.id)+' — '+
+      escapeHtml(e.name)+' <span class="pill">'+
+      (e.active?'Active':'Inactive')+'</span> '+
+      '<span class="muted">'+escapeHtml(e.department)+'</span></div>'
+    ).join('');
+
+  } catch(e) {
+    showMessage(e.message,true);
+  }
+}
+
+function renderAdminLeaves(rows) {
+  $('adminLeaves').innerHTML = rows.length
+    ? rows.map(x =>
+      '<div class="row"><b>'+escapeHtml(x.employeeName)+
+      ' ('+escapeHtml(x.employeeId)+')</b> '+
+      '<span class="pill">'+escapeHtml(x.status)+'</span>'+
+      '<div>'+escapeHtml(x.type)+' · '+escapeHtml(x.startDate)+
+      ' to '+escapeHtml(x.endDate)+' · '+x.days+' day(s)</div>'+
+      '<div class="muted">'+escapeHtml(x.reason)+'</div>'+
+      (x.status === 'Pending'
+        ? '<div class="actions">'+
+          '<button class="green" onclick="reviewLeave(\''+x.id+'\',\'Approved\')">Approve</button>'+
+          '<button class="orange" onclick="reviewLeave(\''+x.id+'\',\'Rejected\')">Reject</button>'+
+          '</div>'
+        : '<div class="muted">Reviewed by '+
+          escapeHtml(x.reviewedBy)+' · '+escapeHtml(x.remark)+'</div>')+
+      '</div>'
+    ).join('')
+    : 'No leave applications.';
+}
+
+async function reviewLeave(id,decision) {
+  const remark = prompt('Optional admin remark:') || '';
+
+  try {
+    const r = await call(
+      'adminReviewLeave',
+      token,
+      id,
+      decision,
+      remark
+    );
+
+    showMessage(r.message);
+    await loadDashboard();
+
+  } catch(e) {
+    showMessage(e.message,true);
+  }
+}
+
+window.addEventListener('load',restoreSession);
+</script>
 </body>
 </html>
